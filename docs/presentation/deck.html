@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Royal India Ludo</title>
+<style>
+/* Layout: 16:9 slides, 1920x1080 each. Lacquer-red ground and gold trim taken from the game's
+   own interface; the four Ludo colours appear only where they mean a team. */
+@font-face{font-family:Cinzel;src:url(fonts/Cinzel_600.woff2) format("woff2");font-weight:400 900}
+@font-face{font-family:Mukta;src:url(fonts/Mukta_400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Mukta;src:url(fonts/Mukta_500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Mukta;src:url(fonts/Mukta_700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:NotoDeva;src:url(../../godot/assets/fonts/NotoSansDevanagari.ttf)}
+@font-face{font-family:NotoBeng;src:url(../../godot/assets/fonts/NotoSansBengali.ttf)}
+@font-face{font-family:NotoTaml;src:url(../../godot/assets/fonts/NotoSansTamil.ttf)}
+@font-face{font-family:NotoTelu;src:url(../../godot/assets/fonts/NotoSansTelugu.ttf)}
+:root{
+  --lacquer:#24080f; --lacquer-2:#35101c; --lacquer-3:#4a1626;
+  --gold:#d9a84f; --gold-hi:#f2d27f; --gold-dim:rgba(217,168,79,.38);
+  --ivory:#f5ead5; --muted:#cbb79b;
+  --red:#e2393f; --green:#22a45b; --yellow:#f2b632; --blue:#3070e6;
+  --display:Cinzel,"Trajan Pro",Georgia,serif;
+  --body:Mukta,"Segoe UI",Arial,sans-serif;
+}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--lacquer);color:var(--ivory);font-family:var(--body)}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;page-break-after:always;break-after:page;
+  background:radial-gradient(1400px 900px at 78% 20%,var(--lacquer-2),var(--lacquer) 70%);
+  padding:92px 112px 0}
+.slide:last-child{page-break-after:auto;break-after:auto}
+/* thin double gold rule framing every slide, like the game's panels */
+.slide::before{content:"";position:absolute;inset:26px;border:1.5px solid var(--gold-dim);pointer-events:none;z-index:5}
+.slide::after{content:"";position:absolute;inset:34px;border:1px solid rgba(217,168,79,.16);pointer-events:none;z-index:5}
+.foot{position:absolute;left:112px;right:112px;bottom:52px;display:flex;justify-content:space-between;align-items:center;
+  font:600 17px var(--display);letter-spacing:.16em;color:var(--gold);text-transform:uppercase;z-index:6}
+.foot .n{font-variant-numeric:tabular-nums;color:var(--muted)}
+.mark{display:inline-grid;grid-template-columns:1fr 1fr;width:22px;height:22px;gap:2px;vertical-align:middle;margin-right:12px}
+.mark i{display:block;border-radius:2px}
+.mark i:nth-child(1){background:var(--red)}.mark i:nth-child(2){background:var(--green)}
+.mark i:nth-child(3){background:var(--blue)}.mark i:nth-child(4){background:var(--yellow)}
+.eyebrow{font:600 21px var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 18px}
+h1,h2{font-family:var(--display);font-weight:700;margin:0;color:var(--gold-hi);text-wrap:balance;letter-spacing:.01em}
+h2{font-size:62px;line-height:1.08}
+p{margin:0}
+.lead{font-size:31px;line-height:1.42;color:var(--ivory);max-width:30ch}
+.body{font-size:27px;line-height:1.45;color:var(--muted)}
+ul.pts{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+ul.pts li{font-size:27px;line-height:1.38;color:var(--ivory);padding-left:34px;position:relative}
+ul.pts li::before{content:"";position:absolute;left:2px;top:.52em;width:12px;height:12px;transform:rotate(45deg);background:var(--gold)}
+ul.pts li span{color:var(--muted)}
+.shot{display:block;border:2px solid var(--gold);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);width:100%;height:auto}
+.cap{font-size:21px;color:var(--muted);margin-top:12px;line-height:1.35}
+.cap b{color:var(--gold-hi);font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.note{font-size:20px;color:var(--muted);line-height:1.4}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border:1.5px solid var(--gold-dim);border-radius:999px;font-size:22px;color:var(--ivory)}
+.chip i{width:14px;height:14px;border-radius:3px;display:block}
+
+/* 1 cover */
+.cover{padding:0;background:#000}
+.cover img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,6,12,.96) 0%,rgba(28,6,12,.86) 34%,rgba(28,6,12,.2) 62%,rgba(28,6,12,0) 80%),linear-gradient(0deg,rgba(28,6,12,.75),rgba(28,6,12,0) 30%)}
+.cover .in{position:absolute;left:120px;top:150px;width:880px;z-index:2}
+.cover .icon{width:132px;height:132px;border-radius:28px;border:2px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cover h1{font-size:118px;line-height:1;margin:44px 0 26px;letter-spacing:.015em}
+.cover .tag{font:600 30px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.cover .lead{margin-top:40px;max-width:26ch;font-size:36px}
+.cover .meta{position:absolute;left:120px;bottom:84px;font-size:23px;color:var(--muted);z-index:2;letter-spacing:.04em}
+
+/* 2 reasons */
+.reasons{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:56px}
+.reason img{width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--gold);border-radius:10px;display:block;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.reason h3{font:700 29px var(--display);color:var(--gold-hi);margin:26px 0 12px;line-height:1.15}
+.reason p{font-size:24px;line-height:1.42;color:var(--muted)}
+
+/* 3 palace */
+.palace{display:grid;grid-template-columns:600px 1fr;gap:64px;margin-top:40px}
+.themes{position:absolute;left:112px;right:112px;bottom:118px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.themes figure{margin:0}
+.themes img{width:100%;aspect-ratio:2/1;object-fit:cover;border:1.5px solid var(--gold-dim);border-radius:8px;display:block}
+.themes figcaption{font:600 19px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-top:10px;text-align:center}
+
+/* 4 warriors */
+.war{display:grid;grid-template-columns:1fr 600px;gap:60px;margin-top:44px;align-items:start}
+.ids{display:grid;gap:22px}
+.id{display:grid;grid-template-columns:20px 1fr;gap:18px;align-items:start}
+.id i{width:20px;height:20px;border-radius:4px;margin-top:9px}
+.id b{display:block;font:700 27px var(--display);color:var(--ivory);margin-bottom:2px}
+.id span{font-size:23px;color:var(--muted)}
+
+/* 5 fights */
+.fight{display:grid;grid-template-columns:560px 1fr;gap:56px;margin-top:40px}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:26px 26px}
+.frames figure{margin:0}
+.frames img{width:100%;display:block;border:2px solid var(--gold);border-radius:8px}
+.frames figcaption{font-size:20px;color:var(--muted);margin-top:8px}
+.frames figcaption b{color:var(--gold-hi);font-weight:500}
+
+/* 6 designs */
+.rar{display:flex;flex-wrap:wrap;gap:14px;margin:30px 0 34px}
+
+/* 7 india */
+.langs{display:flex;flex-wrap:wrap;gap:12px 30px;font-size:36px;color:var(--gold-hi);margin:6px 0 2px}
+.langs .deva{font-family:NotoDeva,var(--body)} .langs .beng{font-family:NotoBeng,var(--body)}
+.langs .taml{font-family:NotoTaml,var(--body)} .langs .telu{font-family:NotoTelu,var(--body)}
+
+/* 8 modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.mode{border:1.5px solid var(--gold-dim);border-radius:12px;padding:26px 28px;background:rgba(74,22,38,.35)}
+.mode b{display:block;font:700 27px var(--display);color:var(--gold-hi);margin-bottom:8px}
+.mode span{font-size:22px;line-height:1.38;color:var(--muted)}
+
+/* 9 ai + fair */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:44px}
+.duo h3{font:700 34px var(--display);color:var(--gold-hi);margin:0 0 26px;padding-bottom:16px;border-bottom:1.5px solid var(--gold-dim)}
+.ais{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-bottom:28px}
+.ai{display:flex;gap:12px;align-items:center;font-size:23px;color:var(--ivory)}
+.ai i{width:14px;height:14px;border-radius:3px;flex:none}
+.ai em{font-style:normal;color:var(--muted)}
+
+/* 10 progress */
+.prog{display:grid;grid-template-columns:520px 1fr;gap:60px;margin-top:0;height:860px;align-items:center}
+.trio{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:24px;align-items:start}
+
+/* 11 performance */
+.perf{display:grid;grid-template-columns:1fr 640px;gap:70px;margin-top:40px}
+.chart text{font-family:var(--body)}
+.bignums{display:flex;gap:56px;margin:8px 0 34px}
+.bignum b{display:block;font:700 66px var(--display);color:var(--gold-hi);font-variant-numeric:tabular-nums;line-height:1}
+.bignum span{font-size:21px;color:var(--muted)}
+
+/* 12 table */
+table.cmp{width:100%;border-collapse:collapse;margin-top:40px;font-size:24px}
+table.cmp th{font:700 23px var(--display);letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:0 22px 16px;color:var(--gold)}
+table.cmp th.us{color:var(--gold-hi)}
+table.cmp td{padding:15px 22px;border-top:1px solid var(--gold-dim);vertical-align:top;line-height:1.35}
+table.cmp td:first-child{font:700 22px var(--display);color:var(--ivory);width:250px;letter-spacing:.04em}
+table.cmp td:nth-child(2){color:var(--muted);width:520px}
+table.cmp td:nth-child(3){color:var(--ivory);background:rgba(217,168,79,.08)}
+table.cmp tr:last-child td{border-bottom:1px solid var(--gold-dim)}
+
+/* 13 2d */
+.twod{display:grid;grid-template-columns:600px 1fr 340px;gap:52px;margin-top:40px;align-items:start}
+.badge{display:inline-block;font:600 19px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#1b0e00;background:var(--gold);border-radius:6px;padding:6px 14px;margin-bottom:24px}
+
+/* 14 roadmap */
+.road{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 64px;margin-top:50px}
+.step{border-left:3px solid var(--gold);padding:4px 0 4px 30px}
+.step b{display:block;font:700 30px var(--display);color:var(--gold-hi);margin-bottom:10px}
+.step span{font-size:24px;line-height:1.42;color:var(--muted)}
+.step em{font-style:normal;color:var(--ivory)}
+
+/* 15 close */
+.close{padding:0;background:#000}
+.close img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}
+.close .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,6,12,.97) 0%,rgba(28,6,12,.85) 30%,rgba(28,6,12,.15) 62%,rgba(28,6,12,.35) 100%)}
+.close .in{position:absolute;left:120px;right:120px;bottom:120px;z-index:2}
+.close h2{font-size:96px}
+.close p{font-size:30px;color:var(--muted);margin-top:22px}
+</style>
+</head>
+<body>
+
+<!-- 1 · Cover -->
+<section class="slide cover">
+  <img class="bg" src="img/cover.jpg" alt="">
+  <div class="shade"></div>
+  <div class="in">
+    <img class="icon" src="img/icon.jpg" alt="">
+    <h1>Royal India Ludo</h1>
+    <div class="tag">The game of maharajas</div>
+    <p class="lead">Ludo played in a 3D Indian palace, where every piece is a warrior and every capture is a fight.</p>
+  </div>
+  <div class="meta">Android game &nbsp;·&nbsp; Version 1.11 &nbsp;·&nbsp; Why it stands apart from other Ludo games</div>
+</section>
+
+<!-- 2 · Four reasons -->
+<section class="slide">
+  <p class="eyebrow"><span class="mark"><i></i><i></i><i></i><i></i></span>At a glance</p>
+  <h2>Four things other Ludo games don't give you</h2>
+  <div class="reasons">
+    <div class="reason"><img src="img/palace.jpg" alt=""><h3>A palace, not a flat board</h3><p>Play inside a 3D Indian palace courtyard, in five royal themes.</p></div>
+    <div class="reason"><img src="img/knights.jpg" alt=""><h3>Warriors, not plain pawns</h3><p>Every piece is an armoured robot knight with its own look for each colour.</p></div>
+    <div class="reason"><img src="img/f_smash.jpg" alt=""><h3>Every capture is a fight</h3><p>Land on a rival and the two pieces battle it out, with finishers and replays.</p></div>
+    <div class="reason"><img src="img/diwali_fx.jpg" alt=""><h3>Made for India</h3><p>Hindi voice lines, six Indian languages and festival events through the year.</p></div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">2 / 15</span></div>
+</section>
+
+<!-- 3 · Palace -->
+<section class="slide">
+  <div class="palace">
+    <div>
+      <p class="eyebrow">The world</p>
+      <h2>A palace, not a board</h2>
+      <p class="lead" style="margin-top:34px">The track is laid in marble and gold. Each courtyard has its own domed pavilion, with gardens, elephant and peacock statues and a fountain around the board.</p>
+      <p class="body" style="margin-top:26px">Stone and wood surfaces use photo-scanned textures. The light is a low afternoon sun, so domes and pieces cast long, soft shadows.</p>
+    </div>
+    <div><img class="shot" src="img/palace.jpg" alt=""></div>
+  </div>
+  <div class="themes">
+    <figure><img src="img/t_royal.jpg" alt=""><figcaption>Royal Red</figcaption></figure>
+    <figure><img src="img/t_jaipur.jpg" alt=""><figcaption>Jaipur Pink</figcaption></figure>
+    <figure><img src="img/t_mysore.jpg" alt=""><figcaption>Mysore Gold</figcaption></figure>
+    <figure><img src="img/t_kerala.jpg" alt=""><figcaption>Kerala Green</figcaption></figure>
+    <figure><img src="img/t_diwali.jpg" alt=""><figcaption>Diwali Night</figcaption></figure>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">3 / 15</span></div>
+</section>
+
+<!-- 4 · Warriors -->
+<section class="slide">
+  <p class="eyebrow">The pieces</p>
+  <h2>Warriors, not plain pawns</h2>
+  <div class="war">
+    <div>
+      <img class="shot" src="img/knights.jpg" alt="">
+      <p class="cap">The four robot knights in the centre of the board: <b>Green, Red, Blue and Yellow.</b></p>
+    </div>
+    <div>
+      <div class="ids">
+        <div class="id"><i style="background:var(--blue)"></i><div><b>Blue Frost Knight</b><span>Cat-ear helm and a kite shield</span></div></div>
+        <div class="id"><i style="background:var(--red)"></i><div><b>Red Peacock Knight</b><span>Feather fan, buckler and talwar</span></div></div>
+        <div class="id"><i style="background:var(--green)"></i><div><b>Green Guardian Knight</b><span>Round sensor ears and a tower shield</span></div></div>
+        <div class="id"><i style="background:var(--yellow)"></i><div><b>Yellow Sun Knight</b><span>Halo of rays and a sun-disc shield</span></div></div>
+      </div>
+      <p class="body" style="margin-top:36px">Four warrior types per colour (Master, Heavy, Striker, Commander) make 16 warriors. The player picks theirs; rivals get one at random.</p>
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">4 / 15</span></div>
+</section>
+
+<!-- 5 · Fights -->
+<section class="slide">
+  <div class="fight">
+    <div>
+      <p class="eyebrow">The capture</p>
+      <h2>Every capture is a fight</h2>
+      <p class="lead" style="margin-top:30px">In a usual Ludo game a captured piece just jumps home. Here the two pieces face off, trade blows, and the winner throws the loser back to its courtyard.</p>
+      <ul class="pts" style="margin-top:34px">
+        <li>Four finishers: uppercut, spinning kick, flying kick, overhead slam</li>
+        <li>Seven signature finishers for Legendary designs, such as Garuda Dive and Tandava</li>
+        <li>Slow motion, camera cuts, sparks and metal debris</li>
+        <li>Tap to skip, or watch an instant replay</li>
+      </ul>
+    </div>
+    <div class="frames">
+      <figure><img src="img/f_faceoff.jpg" alt=""><figcaption><b>Face-off.</b> Blue lands on Green's square.</figcaption></figure>
+      <figure><img src="img/f_cry.jpg" alt=""><figcaption><b>Battle cry in Hindi:</b> "Taiyaar ho jao!"</figcaption></figure>
+      <figure><img src="img/f_smash.jpg" alt=""><figcaption><b>Garuda Dive</b> lands. "Bachao!"</figcaption></figure>
+      <figure><img src="img/f_home.jpg" alt=""><figcaption><b>"Ghar wapas jao!"</b> Green goes home.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">5 / 15</span></div>
+</section>
+
+<!-- 6 · Designs -->
+<section class="slide">
+  <div class="grid2" style="grid-template-columns:1fr 560px;gap:64px">
+    <div>
+      <p class="eyebrow">Collect</p>
+      <h2>33 designs to collect</h2>
+      <img class="shot" src="img/legend.jpg" alt="" style="margin-top:40px">
+      <p class="cap">Legendary designs: <b>Garuda, Surya the Sun King, Nataraja's Fire, Ghost of the Palace.</b></p>
+    </div>
+    <div style="padding-top:36px">
+      <div class="rar" style="margin-top:0">
+        <span class="chip">Common · 1</span><span class="chip">Rare · 9</span><span class="chip">Epic · 11</span>
+        <span class="chip">Legendary · 7</span><span class="chip">Festival · 5</span>
+      </div>
+      <ul class="pts">
+        <li>Each design is a full edition: <span>armour finish, stripe colour, glow and headgear</span></li>
+        <li>Epic and above wear an aura ring; <span>Legendary and Festival leave a trail</span></li>
+        <li>Indian icons: <span>Rani of Jhansi, Maratha Sardar, Chola Bronze, Bengal Tiger, Chai Wala, Cricket Star</span></li>
+        <li>Earn them with coins, Royal Tickets or shards, <span>or try any one free for 15 minutes</span></li>
+      </ul>
+      <img class="shot" src="img/designs2.jpg" alt="" style="margin-top:34px">
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">6 / 15</span></div>
+</section>
+
+<!-- 7 · Made for India -->
+<section class="slide">
+  <div class="grid2" style="grid-template-columns:1fr 840px;gap:64px;align-items:center;height:820px">
+    <div>
+      <p class="eyebrow">Made for India</p>
+      <h2>It speaks your language</h2>
+      <ul class="pts" style="margin-top:40px">
+        <li>A Hindi announcer and character voices, <span>with captions and speech bubbles</span></li>
+        <li>Menus in six languages:</li>
+      </ul>
+      <div class="langs" style="padding-left:34px;margin-top:10px">
+        <span>English</span><span class="deva">हिन्दी</span><span class="deva">मराठी</span><span class="beng">বাংলা</span><span class="taml">தமிழ்</span><span class="telu">తెలుగు</span>
+      </div>
+      <ul class="pts" style="margin-top:28px">
+        <li>Festival calendar: <span>Sankranti, Holi, Independence Day, Diwali and Christmas, with festival designs and double coins</span></li>
+        <li>Royal Journey: <span>a five-chapter campaign from Hawa Mahal in Jaipur to the Red Fort and a Diwali palace of lamps</span></li>
+      </ul>
+    </div>
+    <div>
+      <img class="shot" src="img/diwali_fx.jpg" alt="">
+      <p class="cap"><b>Diwali Night</b> theme with fireworks and oil lamps.</p>
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">7 / 15</span></div>
+</section>
+
+<!-- 8 · Modes -->
+<section class="slide">
+  <div class="grid2" style="grid-template-columns:1fr 360px;gap:64px">
+    <div>
+      <p class="eyebrow">Play your way</p>
+      <h2>More ways to play</h2>
+      <div class="modes">
+        <div class="mode"><b>Vs computer</b><span>2 to 4 seats, four difficulty levels</span></div>
+        <div class="mode"><b>Pass and play</b><span>One phone, the whole family</span></div>
+        <div class="mode"><b>Team battle</b><span>Two against two; a team wins when both partners are home</span></div>
+        <div class="mode"><b>Snakes &amp; Ludo</b><span>Snakes and ladders on the Ludo track</span></div>
+        <div class="mode"><b>Blitz</b><span>Eight seconds a turn</span></div>
+        <div class="mode"><b>Power-ups</b><span>Shields and extra rolls on the board</span></div>
+        <div class="mode"><b>Wi-Fi play</b><span>Friends on the same Wi-Fi; empty seats go to the computer</span></div>
+        <div class="mode"><b>Royal Journey</b><span>Story chapters, each with its own rule twist</span></div>
+        <div class="mode"><b>House rules</b><span>Six to start, three-sixes penalty, capture and home bonus, quick end</span></div>
+      </div>
+    </div>
+    <div style="padding-top:20px"><img class="shot" src="img/menu.jpg" alt=""><p class="cap">The main menu</p></div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">8 / 15</span></div>
+</section>
+
+<!-- 9 · AI and fair play -->
+<section class="slide">
+  <p class="eyebrow">Opponents and fairness</p>
+  <h2>Rivals that think. Play that's fair.</h2>
+  <div class="duo">
+    <div>
+      <h3>Computer players with character</h3>
+      <div class="ais">
+        <div class="ai"><i style="background:var(--yellow)"></i>Rani Padmini <em>the Careful</em></div>
+        <div class="ai"><i style="background:var(--green)"></i>Raja Vikram <em>the Bold</em></div>
+        <div class="ai"><i style="background:var(--red)"></i>Maharaja Surya <em>the Swift</em></div>
+        <div class="ai"><i style="background:var(--blue)"></i>Rajkumari Meera <em>the Wise</em></div>
+      </div>
+      <ul class="pts">
+        <li>Each has its own taste for attack, safety and racing</li>
+        <li>Every legal move is tried first: <span>it weighs what all its pieces stand to lose</span></li>
+        <li>Hunts pieces that threaten its own, <span>and protects pieces at risk</span></li>
+        <li>About 20,000 automated checks <span>test the rules and the AI on every run</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Fair and friendly</h3>
+      <ul class="pts">
+        <li>No real-money play and no betting</li>
+        <li>Plays fully offline; <span>collects no personal data</span></li>
+        <li>Colour-blind symbols, larger text <span>and a relaxed computer pace</span></li>
+        <li>A built-in tutorial <span>and an optional turn timer</span></li>
+        <li>Rentals that run out simply <span>fall back to the classic look</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">9 / 15</span></div>
+</section>
+
+<!-- 10 · Progress -->
+<section class="slide">
+  <div class="prog">
+    <div>
+      <p class="eyebrow">Keep playing</p>
+      <h2>Reasons to come back</h2>
+      <ul class="pts" style="margin-top:40px">
+        <li>Daily reward <span>with a seven-day streak</span></li>
+        <li>Weekly challenges <span>and 19 achievements</span></li>
+        <li>XP levels, <span>profile frames and titles</span></li>
+        <li>Shards <span>towards a design you choose</span></li>
+        <li>Mastery stars <span>at 10, 25 and 50 games</span></li>
+        <li>Six collection sets <span>that pay coins and unlock titles</span></li>
+        <li>The Royal Bazaar: <span>boards, dice, trails, victory effects and designs</span></li>
+      </ul>
+    </div>
+    <div class="trio">
+      <div><img class="shot" src="img/result.jpg" alt=""><p class="cap"><b>Victory</b> screen</p></div>
+      <div><img class="shot" src="img/rewards.jpg" alt=""><p class="cap"><b>Rewards</b> and challenges</p></div>
+      <div><img class="shot" src="img/journey.jpg" alt=""><p class="cap"><b>Royal Journey</b> chapters</p></div>
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">10 / 15</span></div>
+</section>
+
+<!-- 11 · Performance -->
+<section class="slide">
+  <div class="perf">
+    <div>
+      <p class="eyebrow">Under the hood</p>
+      <h2>Rich graphics that scale to the phone</h2>
+      <div class="bignums" style="margin-top:40px">
+        <div class="bignum"><b>18×</b><span>fewer draw calls per frame</span></div>
+        <div class="bignum"><b>5×</b><span>fewer triangles</span></div>
+        <div class="bignum"><b>~70 MB</b><span>download</span></div>
+      </div>
+      <ul class="pts">
+        <li>Low, High and Ultra quality, <span>picked from the phone's chip on first launch</span></li>
+        <li>If a match drops below 45 fps, <span>the game lowers resolution, then quality</span></li>
+        <li>The 3D scene renders below screen resolution; <span>menus and text stay sharp</span></li>
+        <li>30 or 60 fps, and a live performance readout in Settings</li>
+      </ul>
+    </div>
+    <div>
+      <svg class="chart" viewBox="0 0 640 640" width="640" height="640" role="img" aria-label="Draw calls per frame in a 4-player game">
+        <text x="0" y="26" font-size="25" fill="#f2d27f" font-weight="700">Draw calls per frame, 4-player game</text>
+        <text x="0" y="56" font-size="19" fill="#cbb79b">Each step of optimisation, High quality</text>
+        <!-- scale: 0..22,000 over 400 px -->
+        <g font-size="19" fill="#cbb79b">
+          <line x1="230" y1="84" x2="230" y2="560" stroke="rgba(217,168,79,.38)"/>
+          <line x1="412" y1="84" x2="412" y2="560" stroke="rgba(217,168,79,.14)"/>
+          <line x1="594" y1="84" x2="594" y2="560" stroke="rgba(217,168,79,.14)"/>
+          <text x="230" y="590" text-anchor="middle">0</text>
+          <text x="412" y="590" text-anchor="middle">10,000</text>
+          <text x="594" y="590" text-anchor="middle">20,000</text>
+        </g>
+        <g font-size="21">
+          <text x="218" y="132" text-anchor="end" fill="#f5ead5">First version</text>
+          <rect x="230" y="108" width="391" height="38" rx="4" fill="#7a3b46"/>
+          <text x="612" y="134" text-anchor="end" fill="#f5ead5" font-weight="700">21,500</text>
+
+          <text x="218" y="222" text-anchor="end" fill="#f5ead5">Pieces merged</text>
+          <rect x="230" y="198" width="156" height="38" rx="4" fill="#8f5a3c"/>
+          <text x="396" y="224" fill="#f5ead5" font-weight="700">8,600</text>
+
+          <text x="218" y="312" text-anchor="end" fill="#f5ead5">Distant detail</text>
+          <rect x="230" y="288" width="102" height="38" rx="4" fill="#a8763e"/>
+          <text x="342" y="314" fill="#f5ead5" font-weight="700">5,582</text>
+
+          <text x="218" y="402" text-anchor="end" fill="#f5ead5">Palace merged</text>
+          <rect x="230" y="378" width="45" height="38" rx="4" fill="#c2913f"/>
+          <text x="285" y="404" fill="#f5ead5" font-weight="700">2,457</text>
+
+          <text x="218" y="492" text-anchor="end" fill="#f2d27f" font-weight="700">Shadows tuned</text>
+          <rect x="230" y="468" width="22" height="38" rx="4" fill="#f2d27f"/>
+          <text x="262" y="494" fill="#f2d27f" font-weight="700">1,194</text>
+        </g>
+        <text x="0" y="630" font-size="17" fill="#cbb79b">Counted on a development machine. Phone frame rates are still to be measured.</text>
+      </svg>
+    </div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">11 / 15</span></div>
+</section>
+
+<!-- 12 · Comparison -->
+<section class="slide">
+  <p class="eyebrow">Side by side</p>
+  <h2>Royal India Ludo and a typical Ludo app</h2>
+  <table class="cmp">
+    <thead><tr><th></th><th>Typical Ludo app</th><th class="us">Royal India Ludo</th></tr></thead>
+    <tbody>
+      <tr><td>Board</td><td>Flat 2D board</td><td>3D palace courtyard in five themes, Diwali night included</td></tr>
+      <tr><td>Pieces</td><td>Plain round pawns</td><td>Robot-knight warriors: four characters, 16 warrior types</td></tr>
+      <tr><td>Capture</td><td>The piece jumps back home</td><td>An animated fight with finishers, slow motion and replay</td></tr>
+      <tr><td>Collectibles</td><td>A few dice and pawn skins</td><td>33 designs in five rarities, mastery stars and collection sets</td></tr>
+      <tr><td>Language</td><td>Text in English or Hindi</td><td>Hindi voice lines; menus in six Indian languages</td></tr>
+      <tr><td>Modes</td><td>Classic and online</td><td>Team 2 v 2, Snakes &amp; Ludo, Blitz, power-ups, a story campaign</td></tr>
+      <tr><td>Computer rivals</td><td>One faceless bot</td><td>Four named rivals with their own style of play</td></tr>
+      <tr><td>Money</td><td>Some apps push real-money games</td><td>No real money and no betting; plays offline</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:22px">"Typical Ludo app" describes features common to popular Ludo games on Google Play; individual apps differ.</p>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">12 / 15</span></div>
+</section>
+
+<!-- 13 · 2D mode -->
+<section class="slide">
+  <p class="eyebrow">Also in the works</p>
+  <h2>Ludo Battle Bots, a 2D mode</h2>
+  <div class="twod">
+    <div>
+      <span class="badge">Planned for the app</span>
+      <p class="lead">A lighter 2D version of the same idea for older phones. Four robot classes pick their own skills and fight automatically when they meet.</p>
+      <ul class="pts" style="margin-top:30px">
+        <li>Piston the Striker, Bulwark the Guardian, <span>Lancer the Marksman, Volt the Saboteur</span></li>
+        <li>Shields, repairs, stuns and armour-piercing shots</li>
+        <li>Robots level up with each win; <span>repair bays heal them</span></li>
+      </ul>
+      <p class="note" style="margin-top:28px">Playable today in a web browser. It is not inside the Android app yet.</p>
+    </div>
+    <div><img class="shot" src="img/bb_hangar.jpg" alt=""><p class="cap">The four robot classes and their skills</p></div>
+    <div><img class="shot" src="img/bb_phone.jpg" alt=""><p class="cap">A fight on a phone screen</p></div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">13 / 15</span></div>
+</section>
+
+<!-- 14 · Roadmap -->
+<section class="slide">
+  <p class="eyebrow">Roadmap</p>
+  <h2>What comes next</h2>
+  <div class="road">
+    <div class="step"><b>Online rooms with friends</b><span>Share a room code on WhatsApp and play family anywhere, with the computer filling empty seats.</span></div>
+    <div class="step"><b>Master warriors</b><span>Four heavy mechanical champions: <em>Blue Thunder Titan, Green Venom Striker, Red Inferno Destroyer, Yellow Solar Guardian.</em></span></div>
+    <div class="step"><b>Downloadable graphics packs</b><span>Ultra robots, the palace and cinematic effects as optional downloads, so the base game stays small.</span></div>
+    <div class="step"><b>The 2D mode in the app</b><span>Ludo Battle Bots as a choice on the main menu, for phones that prefer a lighter game.</span></div>
+    <div class="step"><b>Real-phone testing</b><span>Frame-rate checks on budget and flagship Android phones before the store release.</span></div>
+    <div class="step"><b>Play Store launch</b><span>Store listing, content rating and a privacy policy.</span></div>
+  </div>
+  <div class="foot"><span><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</span><span class="n">14 / 15</span></div>
+</section>
+
+<!-- 15 · Close -->
+<section class="slide close">
+  <img class="bg" src="img/dice.jpg" alt="">
+  <div class="shade"></div>
+  <div class="in">
+    <p class="eyebrow"><span class="mark"><i></i><i></i><i></i><i></i></span>Royal India Ludo</p>
+    <h2>Roll the dice. Win the fight. Rule the palace.</h2>
+    <p>Android &nbsp;·&nbsp; English, Hindi, Marathi, Bengali, Tamil, Telugu &nbsp;·&nbsp; Version 1.11</p>
+  </div>
+</section>
+
+</body>
+</html>
